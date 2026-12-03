@@ -24,7 +24,14 @@ app.use(helmet({ contentSecurityPolicy: { directives: { defaultSrc:["'self'"], s
 app.use(cors({ origin: process.env.ALLOWED_ORIGIN || 'http://localhost:3000' }));
 app.use(express.json({ limit:'20kb' }));
 app.use('/api/', rateLimit({ windowMs: 15*60*1000, limit: 120, standardHeaders:true, legacyHeaders:false }));
-app.use(express.static(root));
+app.get('/', (req,res)=>
+  res.sendFile(path.join(root,'index.html'))
+);
+
+app.get(
+  ['/app.js','/style.css','/sw.js','/manifest.webmanifest'],
+  (req,res)=>res.sendFile(path.join(root,path.basename(req.path)))
+);
 const authLimit = rateLimit({ windowMs:15*60*1000, limit:8, message:{error:'Too many attempts. Try again later.'} });
 const phoneOk = v => /^\+?8801[3-9]\d{8}$/.test(String(v||'').replace(/[\s-]/g,''));
 const tokenFor = user => jwt.sign({ sub:String(user.id) }, process.env.JWT_SECRET, { expiresIn:'2h', issuer:'takaflow', audience:'takaflow-user' });
